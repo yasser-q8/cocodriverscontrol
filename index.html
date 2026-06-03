@@ -3,31 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>شركة كوكو لتوصيل الطلبات | نظام إدارة السائقين والعقود</title>
-  <!-- Bootstrap 5 + RTL + Icons -->
+  <title>شركة كوكو لتوصيل الطلبات | نظام إدارة السائقين والعقود المتكامل 2026</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SweetAlert2 (يجب تحميله أولاً) -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body {
-      background-color: #f8f9fc;
+      background-color: #f1f5f9;
       font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif;
+      color: #334155;
+    }
+    .bg-dark {
+      background-color: #0f172a !important;
     }
     .navbar-brand img {
       width: 48px;
       height: 48px;
       object-fit: cover;
       border-radius: 50%;
-      border: 2px solid #ffc107;
+      border: 2px solid #0f766e;
       box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     }
+    .card {
+      border: none;
+      border-radius: 12px;
+    }
     .card-header {
-      background-color: #2c3e50;
+      background-color: #0f766e;
       color: white;
       font-weight: bold;
+      border-top-left-radius: 12px !important;
+      border-top-right-radius: 12px !important;
     }
     .card-header i {
       margin-left: 8px;
@@ -45,20 +52,45 @@
     }
     .nav-tabs .nav-link {
       font-weight: 500;
+      color: #475569;
     }
-    .badge-kw {
-      background-color: #198754;
+    .nav-tabs .nav-link.active {
+      color: #0f766e !important;
+      border-color: #dee2e6 #dee2e6 #fff !important;
+      font-weight: bold;
+    }
+    .btn-teal {
+      background-color: #0f766e;
       color: white;
     }
+    .btn-teal:hover {
+      background-color: #0d655f;
+      color: white;
+    }
+    .btn-outline-teal {
+      border-color: #0f766e;
+      color: #0f766e;
+    }
+    .btn-outline-teal:hover {
+      background-color: #0f766e;
+      color: white;
+    }
+    .badge-kw {
+      background-color: #10b981;
+      color: white;
+    }
+    #globalSearchInput {
+      padding-right: 2.5rem !important;
+    }
     footer {
-      background-color: #e9ecef;
-      font-size: 0.8rem;
+      background-color: #e2e8f0;
+      font-size: 0.85rem;
+      color: #64748b;
     }
   </style>
 </head>
 <body>
 
-<!-- HEADER مع الشعار الدائري -->
 <nav class="navbar navbar-dark bg-dark shadow-sm">
   <div class="container-fluid">
     <a class="navbar-brand d-flex align-items-center gap-2" href="#">
@@ -66,13 +98,36 @@
       <span class="fw-bold">شركة كوكو لتوصيل الطلبات <span class="badge bg-warning text-dark me-2">🇰🇼 الكويت</span></span>
     </a>
     <div class="text-white-50 small">
-      <i class="fas fa-charging-station"></i> نظام متابعة السائقين والمصروفات
+      <i class="fas fa-charging-station"></i> نظام متابعة السائقين والمصروفات الذكي (2026)
     </div>
   </div>
 </nav>
 
 <div class="container my-4">
-  <!-- تبويبات رئيسية -->
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body d-flex flex-column flex-md-row gap-3 align-items-center justify-content-between">
+      <div class="position-relative w-100" style="max-width: 500px;">
+        <span class="position-absolute top-50 translate-middle-y ms-3 text-muted" style="right: 15px; left: auto;">
+          <i class="fas fa-search"></i>
+        </span>
+        <input type="text" id="globalSearchInput" class="form-control" placeholder="بحث فوري في كل الشاشات والبنود (اسم، لوحة، شركة، مصروف...)" oninput="handleGlobalSearch()">
+      </div>
+      <div class="d-flex gap-2 flex-wrap justify-content-end w-100 w-md-auto">
+        <button class="btn btn-teal shadow-sm btn-sm" onclick="exportBackup()">
+          <i class="fas fa-download me-1"></i> نسخة احتياطية
+        </button>
+        <button class="btn btn-outline-teal btn-sm shadow-sm" onclick="triggerImport()">
+          <i class="fas fa-upload me-1"></i> استدعاء من ملف
+        </button>
+        <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="importBackup(event)">
+        <button class="btn btn-secondary btn-sm shadow-sm" onclick="printReport()">
+          <i class="fas fa-print me-1"></i> طباعة تقرير مالي 2026
+        </button>
+      </div>
+    </div>
+  </div>
+
   <ul class="nav nav-tabs mb-4" id="mainTab" role="tablist">
     <li class="nav-item" role="presentation">
       <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard" type="button" role="tab"><i class="fas fa-chart-line"></i> لوحة القيادة</button>
@@ -95,7 +150,6 @@
   </ul>
 
   <div class="tab-content">
-    <!-- Dashboard -->
     <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
       <div class="row g-4 mb-4">
         <div class="col-md-4">
@@ -112,7 +166,7 @@
             <div class="card-body">
               <h6 class="text-muted">إجمالي المصروفات</h6>
               <h2 class="fw-bold text-danger" id="totalExpenses">0 د.ك</h2>
-              <small>رواتب + بنزين + تصليحات + أخرى</small>
+              <small>رواتب + بنزين + تصليحات + البنود المضافة</small>
             </div>
           </div>
         </div>
@@ -128,29 +182,28 @@
       </div>
       <div class="row">
         <div class="col-md-6">
-          <div class="card shadow-sm">
-            <div class="card-header bg-white fw-bold"><i class="fas fa-chart-pie"></i> ملخص المصروفات حسب النوع</div>
+          <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white text-dark fw-bold"><i class="fas fa-chart-pie text-teal"></i> ملخص المصروفات حسب النوع (ديناميكي)</div>
             <div class="card-body"><canvas id="expensesChart" width="400" height="250"></canvas></div>
           </div>
         </div>
         <div class="col-md-6">
-          <div class="card shadow-sm">
-            <div class="card-header bg-white fw-bold"><i class="fas fa-tachometer-alt"></i> أعلى السائقين تكلفة (مصروفات)</div>
+          <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white text-dark fw-bold"><i class="fas fa-tachometer-alt text-teal"></i> أعلى السائقين تكلفة (مصروفات)</div>
             <div class="card-body" id="topDriversList"><p class="text-muted">لا توجد بيانات كافية</p></div>
           </div>
         </div>
       </div>
-      <div class="row mt-4">
+      <div class="row mt-2">
         <div class="col-12">
           <div class="card shadow-sm">
-            <div class="card-header bg-white fw-bold"><i class="fas fa-history"></i> أحدث المصروفات (5)</div>
+            <div class="card-header bg-white text-dark fw-bold"><i class="fas fa-history text-teal"></i> أحدث المصروفات المسجلة (5)</div>
             <div class="card-body"><ul class="list-group" id="recentExpensesList"></ul></div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Drivers -->
     <div class="tab-pane fade" id="drivers" role="tabpanel">
       <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -168,43 +221,51 @@
       </div>
     </div>
 
-    <!-- Cars -->
     <div class="tab-pane fade" id="cars" role="tabpanel">
       <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between"><span><i class="fas fa-car-side"></i> إدارة السيارات</span><button class="btn btn-sm btn-light" onclick="openCarModal()"><i class="fas fa-plus"></i> إضافة سيارة</button></div>
-        <div class="card-body">
-          <table class="table table-bordered" id="carsTable"><thead class="table-dark"><tr><th>#</th><th>اللوحة / المعرف</th><th>الموديل</th><th>ملاحظات</th><th>إجراءات</th></tr></thead><tbody id="carsTbody"></tbody></table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Clients -->
-    <div class="tab-pane fade" id="clients" role="tabpanel">
-      <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between"><span><i class="fas fa-handshake"></i> الشركات العملاء</span><button class="btn btn-sm btn-light" onclick="openClientModal()"><i class="fas fa-plus"></i> إضافة عميل</button></div>
-        <div class="card-body">
-          <table class="table table-bordered" id="clientsTable"><thead class="table-dark"><tr><th>#</th><th>اسم الشركة</th><th>جهة الاتصال</th><th>إجراءات</th></tr></thead><tbody id="clientsTbody"></tbody></table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Contracts -->
-    <div class="tab-pane fade" id="contracts" role="tabpanel">
-      <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between"><span><i class="fas fa-file-contract"></i> عقود توريد السائقين (إيرادات الساعة)</span><button class="btn btn-sm btn-light" onclick="openContractModal()"><i class="fas fa-plus"></i> إضافة عقد</button></div>
-        <div class="card-body">
-          <table class="table table-bordered" id="contractsTable"><thead class="table-dark"><tr><th>العميل</th><th>السائق</th><th>سعر الساعة (د.ك)</th><th>الساعات الشهرية</th><th>الإيراد الشهري</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="contractsTbody"></tbody></table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Expenses -->
-    <div class="tab-pane fade" id="expenses" role="tabpanel">
-      <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between"><span><i class="fas fa-money-bill-wave"></i> تسجيل مصروفات (راتب، بنزين، تصليح، مكافأة...)</span><button class="btn btn-sm btn-light" onclick="openExpenseModal()"><i class="fas fa-plus"></i> إضافة مصروف</button></div>
+        <div class="card-header d-flex justify-content-between align-items-center"><span><i class="fas fa-car-side"></i> إدارة السيارات</span><button class="btn btn-sm btn-light" onclick="openCarModal()"><i class="fas fa-plus"></i> إضافة سيارة</button></div>
         <div class="card-body">
           <div class="table-responsive">
-            <table class="table table-striped" id="expensesTable"><thead class="table-dark"><tr><th>التاريخ</th><th>النوع</th><th>المبلغ (د.ك)</th><th>السائق</th><th>السيارة</th><th>ملاحظات</th><th>إجراءات</th></tr></thead><tbody id="expensesTbody"></tbody></table>
+            <table class="table table-bordered table-hover align-middle" id="carsTable"><thead class="table-dark"><tr><th>#</th><th>اللوحة / المعرف</th><th>الموديل</th><th>ملاحظات</th><th>إجراءات</th></tr></thead><tbody id="carsTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="clients" role="tabpanel">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center"><span><i class="fas fa-handshake"></i> الشركات العملاء</span><button class="btn btn-sm btn-light" onclick="openClientModal()"><i class="fas fa-plus"></i> إضافة عميل</button></div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle" id="clientsTable"><thead class="table-dark"><tr><th>#</th><th>اسم الشركة</th><th>جهة الاتصال</th><th>إجراءات</th></tr></thead><tbody id="clientsTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="contracts" role="tabpanel">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center"><span><i class="fas fa-file-contract"></i> عقود توريد السائقين (إيرادات الساعة)</span><button class="btn btn-sm btn-light" onclick="openContractModal()"><i class="fas fa-plus"></i> إضافة عقد</button></div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle" id="contractsTable"><thead class="table-dark"><tr><th>العميل</th><th>السائق</th><th>سعر الساعة (د.ك)</th><th>الساعات الشهرية</th><th>الإيراد الشهري</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="contractsTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="expenses" role="tabpanel">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span><i class="fas fa-money-bill-wave"></i> تسجيل مصروفات النظام والبنود المخصصة</span>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-warning text-dark fw-bold" onclick="addNewExpenseType()"><i class="fas fa-folder-plus"></i> إضافة بند مصروف جديد</button>
+            <button class="btn btn-sm btn-light text-dark fw-bold" onclick="openExpenseModal()"><i class="fas fa-plus"></i> إضافة مصروف</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle" id="expensesTable"><thead class="table-dark"><tr><th>التاريخ</th><th>النوع</th><th>المبلغ (د.ك)</th><th>السائق</th><th>السيارة</th><th>ملاحظات</th><th>إجراءات</th></tr></thead><tbody id="expensesTbody"></tbody></table>
           </div>
         </div>
       </div>
@@ -213,7 +274,7 @@
 </div>
 
 <footer class="text-center py-3 mt-5">
-  <p class="mb-0">© 2025 شركة كوكو لتوصيل الطلبات - الكويت | <span class="text-muted" style="cursor:pointer" onclick="changeLogo()">⚙️ تغيير شعار الشركة</span></p>
+  <p class="mb-0">© 2026 شركة كوكو لتوصيل الطلبات - دولة الكويت | <span class="text-teal border-bottom" style="cursor:pointer" onclick="changeLogo()">⚙️ تغيير شعار الشركة</span></p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
@@ -224,6 +285,9 @@
   let clients = JSON.parse(localStorage.getItem('koko_clients') || '[]');
   let contracts = JSON.parse(localStorage.getItem('koko_contracts') || '[]');
   let expenses = JSON.parse(localStorage.getItem('koko_expenses') || '[]');
+  
+  // قائمة بنود المصروفات الافتراضية والديناميكية المضافة من قبل المستخدم
+  let expenseTypes = JSON.parse(localStorage.getItem('koko_expense_types') || '["راتب", "إضافي", "بنزين", "تصليح", "إجازة سنوية", "مكافأة نهاية الخدمة", "أخرى"]');
 
   function saveAll() {
     localStorage.setItem('koko_drivers', JSON.stringify(drivers));
@@ -231,9 +295,10 @@
     localStorage.setItem('koko_clients', JSON.stringify(clients));
     localStorage.setItem('koko_contracts', JSON.stringify(contracts));
     localStorage.setItem('koko_expenses', JSON.stringify(expenses));
+    localStorage.setItem('koko_expense_types', JSON.stringify(expenseTypes));
   }
 
-  // إحصائيات
+  // حساب الإيرادات والمصروفات
   function calcTotalRevenue() {
     return contracts.reduce((sum, c) => sum + (c.pricePerHour * c.monthlyHours), 0);
   }
@@ -241,7 +306,7 @@
     return expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
   }
 
-  // تحديث لوحة القيادة
+  // تحديث لوحة القيادة والمخططات
   let expensesChartInstance = null;
   function refreshDashboard() {
     const revenue = calcTotalRevenue();
@@ -255,18 +320,29 @@
   }
 
   function updateExpensesChart() {
-    const types = ['راتب', 'إضافي', 'بنزين', 'تصليح', 'إجازة سنوية', 'مكافأة نهاية الخدمة', 'أخرى'];
     const typeMap = { 'salary':'راتب', 'overtime':'إضافي', 'fuel':'بنزين', 'repair':'تصليح', 'vacation':'إجازة سنوية', 'endOfService':'مكافأة نهاية الخدمة', 'other':'أخرى' };
-    let sums = { 'راتب':0, 'إضافي':0, 'بنزين':0, 'تصليح':0, 'إجازة سنوية':0, 'مكافأة نهاية الخدمة':0, 'أخرى':0 };
+    let sums = {};
+    expenseTypes.forEach(t => sums[t] = 0);
+
     expenses.forEach(exp => {
-      let mapped = typeMap[exp.type] || 'أخرى';
-      sums[mapped] = (sums[mapped] || 0) + exp.amount;
+      let mapped = typeMap[exp.type] || exp.type;
+      if (sums[mapped] === undefined) {
+        sums[mapped] = 0; 
+      }
+      sums[mapped] += exp.amount;
     });
+
     const ctx = document.getElementById('expensesChart').getContext('2d');
     if(expensesChartInstance) expensesChartInstance.destroy();
+    
+    const baseColors = ['#0f766e','#3498db','#f1c40f','#e67e22','#e74c3c','#2ecc71','#9b59b6','#95a5a6','#1abc9c','#d35400'];
+    const chartLabels = Object.keys(sums);
+    const chartData = Object.values(sums);
+    const chartColors = chartLabels.map((_, i) => baseColors[i % baseColors.length]);
+
     expensesChartInstance = new Chart(ctx, {
       type: 'pie',
-      data: { labels: types, datasets: [{ data: types.map(t => sums[t]), backgroundColor: ['#3498db','#f1c40f','#e67e22','#e74c3c','#2ecc71','#9b59b6','#95a5a6'] }] },
+      data: { labels: chartLabels, datasets: [{ data: chartData, backgroundColor: chartColors }] },
       options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
     });
   }
@@ -274,8 +350,13 @@
   function updateRecentExpenses() {
     let recent = [...expenses].sort((a,b)=> new Date(b.date) - new Date(a.date)).slice(0,5);
     const container = document.getElementById('recentExpensesList');
-    if(recent.length===0) { container.innerHTML = '<li class="list-group-item">لا توجد مصروفات مسجلة</li>'; return; }
-    container.innerHTML = recent.map(exp => `<li class="list-group-item d-flex justify-content-between"><span>${exp.date} : ${exp.typeLabel||exp.type}</span><span class="badge bg-secondary">${exp.amount} د.ك</span></li>`).join('');
+    if(recent.length===0) { container.innerHTML = '<li class="list-group-item text-center text-muted">لا توجد مصروفات مسجلة</li>'; return; }
+    
+    const typeMap = { 'salary':'راتب', 'overtime':'إضافي', 'fuel':'بنزين', 'repair':'تصليح', 'vacation':'إجازة سنوية', 'endOfService':'مكافأة نهاية الخدمة', 'other':'أخرى' };
+    container.innerHTML = recent.map(exp => {
+      let displayType = typeMap[exp.type] || exp.type;
+      return `<li class="list-group-item d-flex justify-content-between align-items-center"><span><i class="fas fa-calendar-alt text-muted me-2"></i>${exp.date} : <strong>${displayType}</strong></span><span class="badge bg-danger rounded-pill">${exp.amount} د.ك</span></li>`
+    }).join('');
   }
 
   function updateTopDrivers() {
@@ -285,178 +366,341 @@
     });
     let sorted = Object.entries(driverExpenseMap).sort((a,b)=>b[1]-a[1]).slice(0,3);
     const container = document.getElementById('topDriversList');
-    if(sorted.length===0) { container.innerHTML='<p class="text-muted">لا توجد مصروفات مرتبطة بسائقين بعد</p>'; return; }
+    if(sorted.length===0) { container.innerHTML='<p class="text-muted text-center py-3">لا توجد مصروفات مرتبطة بسائقين بعد</p>'; return; }
     let html = '<ul class="list-group">';
     sorted.forEach(([did, total])=>{
       let driver = drivers.find(d=>d.id==did);
       let name = driver ? driver.name : 'سائق محذوف';
-      html+=`<li class="list-group-item d-flex justify-content-between"><span>${name}</span><span class="fw-bold">${total.toFixed(2)} د.ك</span></li>`;
+      html+=`<li class="list-group-item d-flex justify-content-between align-items-center"><span><i class="fas fa-user text-teal me-2"></i>${name}</span><span class="fw-bold text-danger">${total.toFixed(2)} د.ك</span></li>`;
     });
     html+='</ul>';
     container.innerHTML = html;
   }
 
-  // دوال العرض
+  // البحث الديناميكي الفوري الشامل للحروف والكلمات
+  function handleGlobalSearch() {
+    const query = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+    const tbodies = ['driversTbody', 'carsTbody', 'clientsTbody', 'contractsTbody', 'expensesTbody'];
+    
+    tbodies.forEach(id => {
+      const tbody = document.getElementById(id);
+      if (tbody) {
+        const rows = tbody.querySelectorAll('tr');
+        rows.forEach(row => {
+          if (row.textContent.toLowerCase().includes(query)) {
+            row.classList.remove('d-none');
+          } else {
+            row.classList.add('d-none');
+          }
+        });
+      }
+    });
+
+    // فلترة المصروفات الحديثة بلوحة القيادة أيضاً
+    const recentItems = document.querySelectorAll('#recentExpensesList li');
+    recentItems.forEach(item => {
+      if (item.textContent.toLowerCase().includes(query)) {
+        item.classList.remove('d-none');
+      } else {
+        item.classList.add('d-none');
+      }
+    });
+  }
+
+  // إضافة بند مصروف جديد كلياً للنظام
+  function addNewExpenseType() {
+    Swal.fire({
+      title: 'إضافة بند مصروف جديد للنظام',
+      input: 'text',
+      inputPlaceholder: 'أدخل اسم البند (مثال: صيانة خارجية، تأمين، غسيل...)',
+      showCancelButton: true,
+      confirmButtonText: 'إضافة البند',
+      cancelButtonText: 'إلغاء',
+      confirmButtonColor: '#0f766e',
+      inputValidator: (value) => {
+        if (!value || !value.trim()) {
+          return 'يجب كتابة اسم البند أولاً!';
+        }
+        if (expenseTypes.includes(value.trim())) {
+          return 'هذا البند معرّف وموجود مسبقاً في النظام!';
+        }
+      }
+    }).then((result) => {
+      if (result.isConfirmed) {
+        expenseTypes.push(result.value.trim());
+        saveAll();
+        refreshDashboard();
+        Swal.fire('تمت الإضافة بنجاح', `تم إدراج بند "${result.value}" في قوائم المصروفات والمخططات المباشرة.`, 'success');
+      }
+    });
+  }
+
+  // تصدير واستيراد البيانات (النسخة الاحتياطية)
+  function exportBackup() {
+    const backupData = { drivers, cars, clients, contracts, expenses, expenseTypes };
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", "KOKO_Delivery_System_Backup_2026.json");
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+    Swal.fire('تم التصدير', 'تم تحميل ملف النسخة الاحتياطية بنجاح إلى جهازك.', 'success');
+  }
+
+  function triggerImport() {
+    document.getElementById('importFileInput').click();
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed.drivers || parsed.expenses) {
+          drivers = parsed.drivers || [];
+          cars = parsed.cars || [];
+          clients = parsed.clients || [];
+          contracts = parsed.contracts || [];
+          expenses = parsed.expenses || [];
+          expenseTypes = parsed.expenseTypes || ["راتب", "إضافي", "بنزين", "تصليح", "إجازة سنوية", "مكافأة نهاية الخدمة", "أخرى"];
+          saveAll();
+          fullRender();
+          Swal.fire('تمت استعادة البيانات', 'تم استيراد الملف وقراءة كافة سجلات السائقين والعمليات المالية بنجاح للعام 2026.', 'success');
+        } else {
+          Swal.fire('ملف غير صالح', 'بنية ملف جيسون المرفوع غير متوافقة مع النظام.', 'error');
+        }
+      } catch (err) {
+        Swal.fire('خطأ في القراءة', 'حدث خطأ أثناء معالجة ملف الاستعادة المختار.', 'error');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // طباعة تقارير مالية منسقة
+  function printReport() {
+    const rev = calcTotalRevenue();
+    const expTotal = calcTotalExpenses();
+    const net = rev - expTotal;
+
+    let printWindow = window.open('', '', 'height=750,width=1000');
+    printWindow.document.write('<html lang="ar" dir="rtl"><head><title>تقرير مالي شامل 2026 - شركة كوكو</title>');
+    printWindow.document.write('<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.rtl.min.css" rel="stylesheet">');
+    printWindow.document.write('<style>body{font-family:"Tajawal",sans-serif;padding:35px; color:#334155;} table, th, td {border:1px solid #cbd5e1 !important;}</style></head><body>');
+    printWindow.document.write('<div class="text-center mb-4"><h2>شركة كوكو لتوصيل الطلبات - الكويت</h2><h5>التقرير المالي والتشغيلي المعتمد لعام 2026</h5><hr></div>');
+    printWindow.document.write('<div class="row text-center mb-4 g-3">');
+    printWindow.document.write(`<div class="col-4"><div class="p-3 border rounded bg-light"><h6>إجمالي الإيرادات (العقود)</h6><h4 class="text-primary">${rev.toFixed(2)} د.ك</h4></div></div>`);
+    printWindow.document.write(`<div class="col-4"><div class="p-3 border rounded bg-light"><h6>إجمالي المصروفات التشغيلية</h6><h4 class="text-danger">${expTotal.toFixed(2)} د.ك</h4></div></div>`);
+    printWindow.document.write(`<div class="col-4"><div class="p-3 border rounded bg-success text-white"><h6>صافي أرباح الشركة</h6><h4>${net.toFixed(2)} د.ك</h4></div></div>`);
+    printWindow.document.write('</div>');
+    
+    printWindow.document.write('<h5 class="mt-4 mb-2 text-teal"><i class="fas fa-file-contract"></i> بيان عقود التوريد النشطة والساعات التشغيلية</h5>');
+    printWindow.document.write(document.getElementById('contractsTable').outerHTML);
+    
+    printWindow.document.write('<h5 class="mt-5 mb-2 text-teal"><i class="fas fa-money-bill-wave"></i> كشف تفصيلي بجميع بنود المصروفات المسجلة</h5>');
+    printWindow.document.write(document.getElementById('expensesTable').outerHTML);
+    
+    printWindow.document.write('<footer class="text-center mt-5 pt-3 border-top text-muted"><p>تم إصدار هذا التقرير رسمياً من النظام المحلي الذكي لشركة كوكو للتوصيل - 2026</p></footer>');
+    printWindow.document.write('</body></html>');
+    printWindow.document.close();
+    setTimeout(() => { printWindow.print(); }, 400);
+  }
+
+  // دوال العرض والـ Render للجداول لشاشات النظام المختلفة
   function renderDrivers() {
     const tbody = document.getElementById('driversTbody');
     tbody.innerHTML = drivers.map((d, idx) => `<tr>
-      <td>${idx+1}</td><td>${d.name}</td><td>${d.baseSalary} د.ك</td>
-      <td>${d.carId ? (cars.find(c=>c.id==d.carId)?.plate || 'غير معروف') : 'غير مرتبطة'}</td>
-      <td>${d.notes || ''}</td>
-      <td><button class="btn btn-sm btn-outline-primary" onclick="editDriver('${d.id}')"><i class="fas fa-edit"></i></button>
+      <td>${idx+1}</td><td><strong>${d.name}</strong></td><td>${d.baseSalary} د.ك</td>
+      <td>${d.carId ? (cars.find(c=>c.id==d.carId)?.plate || 'غير معروف') : '<span class="text-muted">غير مرتبطة</span>'}</td>
+      <td>${d.notes || '—'}</td>
+      <td><button class="btn btn-sm btn-outline-primary me-1" onclick="editDriver('${d.id}')"><i class="fas fa-edit"></i></button>
       <button class="btn btn-sm btn-outline-danger" onclick="deleteDriver('${d.id}')"><i class="fas fa-trash"></i></button></td>
     </tr>`).join('');
   }
+  
   function renderCars() {
     const tbody = document.getElementById('carsTbody');
-    tbody.innerHTML = cars.map((c, idx)=>`<tr><td>${idx+1}</td><td>${c.plate}</td><td>${c.model}</td><td>${c.notes||''}</td><td><button class="btn btn-sm btn-outline-primary" onclick="editCar('${c.id}')"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="deleteCar('${c.id}')"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+    tbody.innerHTML = cars.map((c, idx)=>`<tr><td>${idx+1}</td><td><strong>${c.plate}</strong></td><td>${c.model}</td><td>${c.notes||'—'}</td><td><button class="btn btn-sm btn-outline-primary me-1" onclick="editCar('${c.id}')"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="deleteCar('${c.id}')"><i class="fas fa-trash"></i></button></td></tr>`).join('');
   }
+  
   function renderClients() {
     const tbody = document.getElementById('clientsTbody');
-    tbody.innerHTML = clients.map((cl, idx)=>`<tr><td>${idx+1}</td><td>${cl.name}</td><td>${cl.contact||''}</td><td><button class="btn btn-sm btn-outline-primary" onclick="editClient('${cl.id}')"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="deleteClient('${cl.id}')"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+    tbody.innerHTML = clients.map((cl, idx)=>`<tr><td>${idx+1}</td><td><strong>${cl.name}</strong></td><td>${cl.contact||'—'}</td><td><button class="btn btn-sm btn-outline-primary me-1" onclick="editClient('${cl.id}')"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="deleteClient('${cl.id}')"><i class="fas fa-trash"></i></button></td></tr>`).join('');
   }
+  
   function renderContracts() {
     const tbody = document.getElementById('contractsTbody');
     tbody.innerHTML = contracts.map(ct => {
       const client = clients.find(c=>c.id==ct.clientId);
       const driver = drivers.find(d=>d.id==ct.driverId);
       const revenueMonth = ct.pricePerHour * ct.monthlyHours;
-      return `<tr><td>${client?.name||'غير محدد'}</td><td>${driver?.name||'غير محدد'}</td><td>${ct.pricePerHour}</td><td>${ct.monthlyHours}</td><td class="fw-bold">${revenueMonth.toFixed(2)} د.ك</td><td><span class="badge bg-success">نشط</span></td><td><button class="btn btn-sm btn-outline-warning" onclick="editContract('${ct.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-outline-danger" onclick="deleteContract('${ct.id}')"><i class="fas fa-trash"></i></button></td></tr>`;
+      return `<tr><td>${client?.name||'غير محدد'}</td><td>${driver?.name||'غير محدد'}</td><td>${ct.pricePerHour}</td><td>${ct.monthlyHours}</td><td class="fw-bold text-primary">${revenueMonth.toFixed(2)} د.ك</td><td><span class="badge bg-success">نشط</span></td><td><button class="btn btn-sm btn-outline-warning me-1 text-dark" onclick="editContract('${ct.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-outline-danger" onclick="deleteContract('${ct.id}')"><i class="fas fa-trash"></i></button></td></tr>`;
     }).join('');
   }
+  
   function renderExpenses() {
     const tbody = document.getElementById('expensesTbody');
+    const typeMap = { salary:'راتب', overtime:'إضافي', fuel:'بنزين', repair:'تصليح', vacation:'إجازة سنوية', endOfService:'مكافأة نهاية الخدمة', other:'أخرى' };
     tbody.innerHTML = expenses.map((exp, idx) => {
       let driverName = exp.driverId ? drivers.find(d=>d.id==exp.driverId)?.name : '—';
       let carName = exp.carId ? cars.find(c=>c.id==exp.carId)?.plate : '—';
-      let typeDisplay = {salary:'راتب', overtime:'إضافي', fuel:'بنزين', repair:'تصليح', vacation:'إجازة سنوية', endOfService:'مكافأة نهاية الخدمة', other:'أخرى'}[exp.type] || exp.type;
-      return `<tr><td>${exp.date}</td><td>${typeDisplay}</td><td>${exp.amount} د.ك</td><td>${driverName}</td><td>${carName}</td><td>${exp.notes||''}</td><td><button class="btn btn-sm btn-outline-danger" onclick="deleteExpense('${exp.id}')"><i class="fas fa-trash"></i></button></td></tr>`;
+      let typeDisplay = typeMap[exp.type] || exp.type;
+      return `<tr><td>${exp.date}</td><td><span class="badge bg-secondary">${typeDisplay}</span></td><td class="fw-bold text-danger">${exp.amount} د.ك</td><td>${driverName}</td><td>${carName}</td><td>${exp.notes||'—'}</td><td><button class="btn btn-sm btn-outline-primary me-1" onclick="editExpense('${exp.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-outline-danger" onclick="deleteExpense('${exp.id}')"><i class="fas fa-trash"></i></button></td></tr>`;
     }).join('');
   }
 
-  // دوال الإضافة والتعديل (جميعها تستخدم SweetAlert2)
+  // نافذة السائقين المتقدمة
   window.openDriverModal = (driver=null) => {
     let id = driver?.id;
     Swal.fire({
-      title: id ? 'تعديل سائق' : 'إضافة سائق جديد',
-      html: `<div class="mb-3"><input id="driverName" class="form-control" placeholder="الاسم الكامل" value="${driver?.name || ''}"></div>
-             <div class="mb-3"><input id="driverSalary" type="number" class="form-control" placeholder="الراتب الأساسي (د.ك)" value="${driver?.baseSalary || ''}"></div>
-             <div class="mb-3"><select id="driverCar" class="form-select"><option value="">بدون سيارة</option>${cars.map(c=>`<option value="${c.id}" ${driver?.carId==c.id?'selected':''}>${c.plate}</option>`).join('')}</select></div>
-             <div><textarea id="driverNotes" class="form-control" placeholder="ملاحظات">${driver?.notes || ''}</textarea></div>`,
-      showCancelButton: true, confirmButtonText: 'حفظ',
+      title: id ? 'تعديل بيانات سائق' : 'إضافة سائق جديد للنظام',
+      html: `<div class="mb-3 text-start"><label class="form-label font-weight-bold">الاسم الكامل للسائق</label><input id="driverName" class="form-control" placeholder="الاسم الكامل" value="${driver?.name || ''}"></div>
+             <div class="mb-3 text-start"><label class="form-label font-weight-bold">الراتب الأساسي (د.ك)</label><input id="driverSalary" type="number" class="form-control" placeholder="الراتب الأساسي (د.ك)" value="${driver?.baseSalary || ''}"></div>
+             <div class="mb-3 text-start"><label class="form-label font-weight-bold">ربط بسيارة تشغيلية</label><select id="driverCar" class="form-select"><option value="">بدون سيارة حالياً</option>${cars.map(c=>`<option value="${c.id}" ${driver?.carId==c.id?'selected':''}>${c.plate}</option>`).join('')}</select></div>
+             <div class="text-start"><label class="form-label font-weight-bold">ملاحظات إضافية</label><textarea id="driverNotes" class="form-control" placeholder="ملاحظات">${driver?.notes || ''}</textarea></div>`,
+      showCancelButton: true, confirmButtonText: 'حفظ البيانات', cancelButtonText: 'إلغاء', confirmButtonColor: '#0f766e',
       preConfirm: () => {
         let name = document.getElementById('driverName').value.trim();
-        if(!name) Swal.showValidationMessage('الاسم مطلوب');
+        if(!name) Swal.showValidationMessage('اسم السائق حقل مطلوب ولا يمكن تركه فارغاً!');
         return { name, baseSalary: parseFloat(document.getElementById('driverSalary').value)||0, carId: document.getElementById('driverCar').value||null, notes: document.getElementById('driverNotes').value };
       }
     }).then(res => {
       if(res.isConfirmed) {
         if(id) { let idx = drivers.findIndex(d=>d.id==id); drivers[idx] = {...drivers[idx], ...res.value}; }
         else drivers.push({ id: Date.now().toString(), ...res.value });
-        saveAll(); renderDrivers(); refreshDashboard();
+        saveAll(); fullRender();
       }
     });
   };
   window.editDriver = (id) => openDriverModal(drivers.find(d=>d.id==id));
-  window.deleteDriver = (id) => { if(confirm('حذف السائق سيؤثر على العقود المرتبطة؟')){ drivers=drivers.filter(d=>d.id!=id); saveAll(); renderDrivers(); refreshDashboard(); }};
+  window.deleteDriver = (id) => { if(confirm('هل أنت متأكد من حذف السائق؟ سيؤثر هذا الإجراء على العقود والمصروفات المرتبطة به.')){ drivers=drivers.filter(d=>d.id!=id); saveAll(); fullRender(); }};
 
+  // نافذة إدارة السيارات
   window.openCarModal = (car=null) => {
     Swal.fire({
-      title: car ? 'تعديل سيارة' : 'إضافة سيارة',
-      html: `<input id="carPlate" class="form-control mb-2" placeholder="اللوحة / المعرف" value="${car?.plate||''}"><input id="carModel" class="form-control mb-2" placeholder="الموديل" value="${car?.model||''}"><textarea id="carNotes" class="form-control" placeholder="ملاحظات">${car?.notes||''}</textarea>`,
+      title: car ? 'تعديل بيانات سيارة' : 'إضافة سيارة جديدة لأسطول كوكو',
+      html: `<div class="mb-2 text-start"><label class="form-label">رقم اللوحة / المعرّف الرسمي</label><input id="carPlate" class="form-control" value="${car?.plate||''}"></div>
+             <div class="mb-2 text-start"><label class="form-label">موديل ونوع السيارة</label><input id="carModel" class="form-control" placeholder="مثال: تويوتا كامري 2025" value="${car?.model||''}"></div>
+             <div class="text-start"><label class="form-label">ملاحظات الفحص والصيانة</label><textarea id="carNotes" class="form-control">${car?.notes||''}</textarea></div>`,
+      showCancelButton: true, confirmButtonText: 'حفظ السيارة', cancelButtonText: 'إلغاء', confirmButtonColor: '#0f766e',
       preConfirm: () => ({ plate: document.getElementById('carPlate').value, model: document.getElementById('carModel').value, notes: document.getElementById('carNotes').value })
     }).then(res => {
       if(res.isConfirmed){
         if(car?.id) { let idx=cars.findIndex(c=>c.id==car.id); cars[idx]={...cars[idx], ...res.value}; }
         else cars.push({ id: Date.now().toString(), ...res.value });
-        saveAll(); renderCars(); refreshDashboard();
+        saveAll(); fullRender();
       }
     });
   };
   window.editCar = (id) => openCarModal(cars.find(c=>c.id==id));
-  window.deleteCar = (id) => { if(confirm('حذف السيارة قد يؤثر على السائقين')){ cars=cars.filter(c=>c.id!=id); saveAll(); renderCars(); refreshDashboard(); }};
+  window.deleteCar = (id) => { if(confirm('حذف السيارة قد يزيل ارتباطها ببعض السائقين النشطين.')){ cars=cars.filter(c=>c.id!=id); saveAll(); fullRender(); }};
 
+  // نافذة إدارة العملاء والشركات
   window.openClientModal = (client=null) => {
     Swal.fire({
-      title: client ? 'تعديل عميل' : 'إضافة عميل (شركة)',
-      html: `<input id="clientName" class="form-control mb-2" placeholder="اسم الشركة" value="${client?.name||''}"><input id="clientContact" class="form-control" placeholder="جهة الاتصال" value="${client?.contact||''}">`,
+      title: client ? 'تعديل بيانات شركة عميل' : 'إضافة شركة عميل جديدة',
+      html: `<div class="mb-2 text-start"><label class="form-label">اسم الشركة بالكامل</label><input id="clientName" class="form-control" value="${client?.name||''}"></div>
+             <div class="text-start"><label class="form-label">مسؤول الاتصال / رقم هاتفهم</label><input id="clientContact" class="form-control" value="${client?.contact||''}"></div>`,
+      showCancelButton: true, confirmButtonText: 'حفظ العميل', cancelButtonText: 'إلغاء', confirmButtonColor: '#0f766e',
       preConfirm: () => ({ name: document.getElementById('clientName').value, contact: document.getElementById('clientContact').value })
     }).then(res => {
       if(res.isConfirmed && res.value.name){
         if(client?.id){ let idx=clients.findIndex(c=>c.id==client.id); clients[idx]={...clients[idx], ...res.value}; }
         else clients.push({ id: Date.now().toString(), ...res.value });
-        saveAll(); renderClients(); refreshDashboard();
+        saveAll(); fullRender();
       }
     });
   };
   window.editClient = (id) => openClientModal(clients.find(c=>c.id==id));
-  window.deleteClient = (id) => { if(confirm('حذف العميل سيؤدي لحذف عقوده')){ contracts=contracts.filter(c=>c.clientId!=id); clients=clients.filter(c=>c.id!=id); saveAll(); renderClients(); renderContracts(); refreshDashboard(); }};
+  window.deleteClient = (id) => { if(confirm('حذف العميل سيؤدي لحذف العقود والإيرادات المرتبطة به نهائياً.')){ contracts=contracts.filter(c=>c.clientId!=id); clients=clients.filter(c=>c.id!=id); saveAll(); fullRender(); }};
 
+  // نافذة عقود التوريد والتعاقدات
   window.openContractModal = (contract=null) => {
     Swal.fire({
-      title: contract ? 'تعديل عقد' : 'عقد توريد جديد',
-      html: `<div class="mb-2"><label>العميل</label><select id="contractClient" class="form-select"><option value="">اختر</option>${clients.map(c=>`<option value="${c.id}" ${contract?.clientId==c.id?'selected':''}>${c.name}</option>`).join('')}</select></div>
-             <div class="mb-2"><label>السائق</label><select id="contractDriver" class="form-select"><option value="">اختر</option>${drivers.map(d=>`<option value="${d.id}" ${contract?.driverId==d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
-             <div><label>سعر الساعة (د.ك)</label><input id="contractPrice" class="form-control" value="${contract?.pricePerHour||''}"></div>
-             <div><label>عدد الساعات الشهرية</label><input id="contractHours" class="form-control" value="${contract?.monthlyHours||''}"></div>`,
+      title: contract ? 'تعديل بنود عقد التوريد' : 'إنشاء عقد توريد تشغيلي جديد',
+      html: `<div class="mb-2 text-start"><label>الشركة المتعاقد معها (العميل)</label><select id="contractClient" class="form-select"><option value="">اختر العميل</option>${clients.map(c=>`<option value="${c.id}" ${contract?.clientId==c.id?'selected':''}>${c.name}</option>`).join('')}</select></div>
+             <div class="mb-2 text-start"><label>السائق المخصص للعقد</label><select id="contractDriver" class="form-select"><option value="">اختر السائق</option>${drivers.map(d=>`<option value="${d.id}" ${contract?.driverId==d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
+             <div class="mb-2 text-start"><label>سعر الساعة التشغيلية (د.ك)</label><input id="contractPrice" type="number" step="0.01" class="form-control" value="${contract?.pricePerHour||''}"></div>
+             <div class="text-start"><label>عدد الساعات المتفق عليها شهرياً</label><input id="contractHours" type="number" class="form-control" value="${contract?.monthlyHours||''}"></div>`,
+      showCancelButton: true, confirmButtonText: 'اعتماد العقد', cancelButtonText: 'إلغاء', confirmButtonColor: '#0f766e',
       preConfirm: () => ({ clientId: document.getElementById('contractClient').value, driverId: document.getElementById('contractDriver').value, pricePerHour: parseFloat(document.getElementById('contractPrice').value)||0, monthlyHours: parseFloat(document.getElementById('contractHours').value)||0 })
     }).then(res => {
       if(res.isConfirmed && res.value.clientId && res.value.driverId && res.value.pricePerHour>0){
         if(contract?.id){ let idx=contracts.findIndex(c=>c.id==contract.id); contracts[idx]={...contracts[idx], ...res.value}; }
         else contracts.push({ id: Date.now().toString(), ...res.value });
-        saveAll(); renderContracts(); refreshDashboard();
-      } else Swal.fire('تنبيه','يرجى ملء جميع الحقول (عميل، سائق، سعر الساعة)','warning');
+        saveAll(); fullRender();
+      } else if (res.isConfirmed) Swal.fire('تنبيه هام','يرجى ملء جميع الحقول المطلوبة (عميل، سائق، وسعر تشغيل صالح) لإنشاء العقد.','warning');
     });
   };
   window.editContract = (id) => openContractModal(contracts.find(c=>c.id==id));
-  window.deleteContract = (id) => { if(confirm('حذف العقد سيؤثر على الإيرادات')){ contracts=contracts.filter(c=>c.id!=id); saveAll(); renderContracts(); refreshDashboard(); }};
+  window.deleteContract = (id) => { if(confirm('هل تود إلغاء أو حذف هذا العقد؟ سيؤدي ذلك لخصم قيمته من إجمالي الإيرادات.')){ contracts=contracts.filter(c=>c.id!=id); saveAll(); fullRender(); }};
 
+  // نافذة المصروفات الديناميكية (تدعم البنود المضافة حديثاً تلقائياً)
   window.openExpenseModal = (exp=null) => {
+    const typeMap = { 'salary':'راتب', 'overtime':'إضافي', 'fuel':'بنزين', 'repair':'تصليح', 'vacation':'إجازة سنوية', 'endOfService':'مكافأة نهاية الخدمة', 'other':'أخرى' };
+    let currentType = exp?.type;
+
     Swal.fire({
-      title: exp ? 'تعديل مصروف' : 'تسجيل مصروف جديد',
-      html: `<div><label>التاريخ</label><input id="expDate" type="date" class="form-control" value="${exp?.date||new Date().toISOString().slice(0,10)}"></div>
-             <div><label>النوع</label><select id="expType" class="form-select"><option value="salary" ${exp?.type=='salary'?'selected':''}>راتب</option><option value="overtime" ${exp?.type=='overtime'?'selected':''}>إضافي</option><option value="fuel" ${exp?.type=='fuel'?'selected':''}>بنزين</option><option value="repair" ${exp?.type=='repair'?'selected':''}>تصليح</option><option value="vacation" ${exp?.type=='vacation'?'selected':''}>إجازة سنوية</option><option value="endOfService" ${exp?.type=='endOfService'?'selected':''}>مكافأة نهاية الخدمة</option><option value="other" ${exp?.type=='other'?'selected':''}>أخرى</option></select></div>
-             <div><label>المبلغ (د.ك)</label><input id="expAmount" type="number" class="form-control" value="${exp?.amount||''}"></div>
-             <div><label>السائق</label><select id="expDriver" class="form-select"><option value="">بدون</option>${drivers.map(d=>`<option value="${d.id}" ${exp?.driverId==d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
-             <div><label>السيارة</label><select id="expCar" class="form-select"><option value="">بدون</option>${cars.map(c=>`<option value="${c.id}" ${exp?.carId==c.id?'selected':''}>${c.plate}</option>`).join('')}</select></div>
-             <div><textarea id="expNotes" class="form-control" placeholder="ملاحظات">${exp?.notes||''}</textarea></div>`,
+      title: exp ? 'تعديل سجل المصروف' : 'تسجيل وإثبات مصروف مالي جديد',
+      html: `<div class="mb-2 text-start"><label>تاريخ الحركة المالية</label><input id="expDate" type="date" class="form-control" value="${exp?.date||new Date().toISOString().slice(0,10)}"></div>
+             <div class="mb-2 text-start"><label>بند أو نوع المصروف (الديناميكي)</label><select id="expType" class="form-select">
+               ${expenseTypes.map(t => {
+                 let isSelected = (currentType === t || typeMap[currentType] === t) ? 'selected' : '';
+                 return `<option value="${t}" ${isSelected}>${t}</option>`;
+               }).join('')}
+             </select></div>
+             <div class="mb-2 text-start"><label>المبلغ المدفوع (د.ك)</label><input id="expAmount" type="number" step="0.01" class="form-control" value="${exp?.amount||''}"></div>
+             <div class="mb-2 text-start"><label>السائق المعني (إن وُجد)</label><select id="expDriver" class="form-select"><option value="">مصروف عام للشركة / بدون ارتباط</option>${drivers.map(d=>`<option value="${d.id}" ${exp?.driverId==d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
+             <div class="mb-2 text-start"><label>السيارة المعنية (إن وُجد)</label><select id="expCar" class="form-select"><option value="">بدون ارتباط بسيارة محددة</option>${cars.map(c=>`<option value="${c.id}" ${exp?.carId==c.id?'selected':''}>${c.plate}</option>`).join('')}</select></div>
+             <div class="text-start"><label>ملاحظات وتفاصيل الدفع والوصولات</label><textarea id="expNotes" class="form-control" placeholder="اكتب رقم الإيصال أو تفاصيل إضافية">${exp?.notes||''}</textarea></div>`,
+      showCancelButton: true, confirmButtonText: 'تسجيل المصروف', cancelButtonText: 'إلغاء', confirmButtonColor: '#0f766e',
       preConfirm: () => ({ date: document.getElementById('expDate').value, type: document.getElementById('expType').value, amount: parseFloat(document.getElementById('expAmount').value)||0, driverId: document.getElementById('expDriver').value||null, carId: document.getElementById('expCar').value||null, notes: document.getElementById('expNotes').value })
     }).then(res => {
       if(res.isConfirmed && res.value.amount>0){
         let newExp = { id: exp?.id || Date.now().toString(), ...res.value };
         if(exp?.id){ let idx=expenses.findIndex(e=>e.id==exp.id); expenses[idx]=newExp; }
         else expenses.push(newExp);
-        saveAll(); renderExpenses(); refreshDashboard();
-      } else Swal.fire('خطأ','المبلغ يجب أن يكون أكبر من صفر','error');
+        saveAll(); fullRender();
+      } else if (res.isConfirmed) Swal.fire('خطأ في التسجيل','المبلغ المالي للمصروف يجب أن يكون قيمة موجبة أكبر من صفر.','error');
     });
   };
   window.editExpense = (id) => openExpenseModal(expenses.find(e=>e.id==id));
-  window.deleteExpense = (id) => { if(confirm('حذف المصروف؟')){ expenses=expenses.filter(e=>e.id!=id); saveAll(); renderExpenses(); refreshDashboard(); }};
+  window.deleteExpense = (id) => { if(confirm('هل تود حذف قيد هذا المصروف نهائياً من الدفاتر؟')){ expenses=expenses.filter(e=>e.id!=id); saveAll(); fullRender(); }};
 
-  // تغيير الشعار
+  // وظيفة تعديل وتغيير الشعار الدائري للشركة
   window.changeLogo = () => {
-    let newUrl = prompt('أدخل رابط الصورة الدائرية للشعار:', document.getElementById('companyLogo').src);
+    let newUrl = prompt('أدخل رابط الصورة (URL) الجديد للشعار الدائري للشركة:', document.getElementById('companyLogo').src);
     if(newUrl && newUrl.trim()) document.getElementById('companyLogo').src = newUrl.trim();
   };
 
-  // تهيئة البيانات الأولية (عينة توضيحية)
+  // تهيئة عينة بيانات تجريبية أولية للنظام عند التشغيل الأول
   function initDemoData() {
     if(drivers.length===0 && cars.length===0 && clients.length===0){
-      let demoCar = { id:'c1', plate:'ABC-123', model:'تويوتا كامري', notes:'مكيف ممتاز'};
-      let demoDriver = { id:'d1', name:'أحمد علي', baseSalary:350, carId:'c1', notes:''};
-      let demoClient = { id:'cl1', name:'شركة ديليفري سريع', contact:'أبو خالد'};
+      let demoCar = { id:'c1', plate:'كويت - 54210 / أ', model:'تويوتا كامري كورولا', notes:'مكيفة وبحالة ممتازة'};
+      let demoDriver = { id:'d1', name:'محمد عبد الله البلوشي', baseSalary:380, carId:'c1', notes:'سائق ملتزم'};
+      let demoClient = { id:'cl1', name:'شركة طلبات الكويت السريعة', contact:'أبو جاسم'};
       cars.push(demoCar); drivers.push(demoDriver); clients.push(demoClient);
-      contracts.push({ id:'ct1', clientId:'cl1', driverId:'d1', pricePerHour:5.5, monthlyHours:160 });
-      expenses.push({ id:'e1', date:'2025-03-01', type:'salary', amount:350, driverId:'d1', carId:null, notes:'راتب شهر فبراير' });
-      expenses.push({ id:'e2', date:'2025-03-10', type:'fuel', amount:45, driverId:'d1', carId:'c1', notes:'بنزين' });
+      contracts.push({ id:'ct1', clientId:'cl1', driverId:'d1', pricePerHour:4.50, monthlyHours:180 });
+      expenses.push({ id:'e1', date:'2026-01-05', type:'راتب', amount:380, driverId:'d1', carId:null, notes:'راتب السائق المعتمد' });
+      expenses.push({ id:'e2', date:'2026-01-12', type:'بنزين', amount:55, driverId:'d1', carId:'c1', notes:'وقود تشغيلي للمركبة' });
       saveAll();
     }
   }
 
+  // التحديث الشامل لكافة الجداول وعمليات البحث الحالية
   function fullRender() {
-    renderDrivers(); renderCars(); renderClients(); renderContracts(); renderExpenses();
+    renderDrivers(); 
+    renderCars(); 
+    renderClients(); 
+    renderContracts(); 
+    renderExpenses();
     refreshDashboard();
+    handleGlobalSearch(); // يضمن تطبيق الفلترة النشطة إن وجدت أثناء التحديث
   }
+  
+  // الإقلاع الأولي للنظام
   initDemoData();
   fullRender();
 </script>
